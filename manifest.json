@@ -1,0 +1,18 @@
+{
+  "name": "Pocket Synth & Drum Machine",
+  "short_name": "Pocket Synth",
+  "description": "A premium virtual synthesizer and step-sequencer drum machine in your pocket.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a051b",
+  "theme_color": "#140b2e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

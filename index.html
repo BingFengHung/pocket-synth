@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pocket Synth & Drum Machine</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#140b2e">
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Container -->
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-wave-square"></i>
+        </div>
+        <div class="logo-text">
+          <h1>POCKET SYNTH</h1>
+          <span class="logo-subtitle">HYBRID ENGINE & DRUM MACHINE</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="install-btn" class="header-btn install-hidden" title="Install App">
+          <i class="fa-solid fa-download"></i> <span>Install</span>
+        </button>
+        <button id="clear-cache-btn" class="header-btn" title="Clear Cache and Reload">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-workspace">
+      
+      <!-- Visualizer Widget -->
+      <section class="glass-card visualizer-card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-chart-line"></i> OSCILLOSCOPE</h2>
+          <div class="status-indicator">
+            <span class="pulse-dot"></span>
+            <span id="audio-status">READY</span>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="visualizer"></canvas>
+        </div>
+      </section>
+
+      <!-- Synth Controls & Sequencer (Grid Layout) -->
+      <div class="controls-grid">
+        
+        <!-- Synthesizer Engine Card -->
+        <section class="glass-card synth-card">
+          <h2><i class="fa-solid fa-sliders"></i> SYNTH ENGINE</h2>
+          
+          <!-- Waveform Selectors -->
+          <div class="control-group">
+            <h3>WAVEFORM</h3>
+            <div class="waveform-selectors">
+              <label class="waveform-btn">
+                <input type="radio" name="waveform" value="sine" checked>
+                <div class="btn-inner">
+                  <i class="fa-solid fa-wave-square icon-sine"></i>
+                  <span>SINE</span>
+                </div>
+              </label>
+              <label class="waveform-btn">
+                <input type="radio" name="waveform" value="triangle">
+                <div class="btn-inner">
+                  <i class="fa-solid fa-mountain icon-triangle"></i>
+                  <span>TRI</span>
+                </div>
+              </label>
+              <label class="waveform-btn">
+                <input type="radio" name="waveform" value="sawtooth">
+                <div class="btn-inner">
+                  <i class="fa-solid fa-chart-area icon-saw"></i>
+                  <span>SAW</span>
+                </div>
+              </label>
+              <label class="waveform-btn">
+                <input type="radio" name="waveform" value="square">
+                <div class="btn-inner">
+                  <i class="fa-solid fa-grip-lines icon-square"></i>
+                  <span>SQUR</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- ADSR Envelope Sliders -->
+          <div class="control-group adsr-group">
+            <h3>ADSR ENVELOPE</h3>
+            <div class="sliders-row">
+              <div class="slider-wrapper">
+                <span class="slider-label">A</span>
+                <input type="range" id="adsr-attack" class="vertical-slider" min="0.01" max="2.0" step="0.01" value="0.1">
+                <span class="slider-val" id="val-attack">0.1s</span>
+              </div>
+              <div class="slider-wrapper">
+                <span class="slider-label">D</span>
+                <input type="range" id="adsr-decay" class="vertical-slider" min="0.01" max="2.0" step="0.01" value="0.3">
+                <span class="slider-val" id="val-decay">0.3s</span>
+              </div>
+              <div class="slider-wrapper">
+                <span class="slider-label">S</span>
+                <input type="range" id="adsr-sustain" class="vertical-slider" min="0.0" max="1.0" step="0.01" value="0.7">
+                <span class="slider-val" id="val-sustain">0.7</span>
+              </div>
+              <div class="slider-wrapper">
+                <span class="slider-label">R</span>
+                <input type="range" id="adsr-release" class="vertical-slider" min="0.01" max="3.0" step="0.01" value="0.6">
+                <span class="slider-val" id="val-release">0.6s</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Drum Machine Sequencer Card -->
+        <section class="glass-card sequencer-card">
+          <div class="sequencer-title-bar">
+            <h2><i class="fa-solid fa-table-cells"></i> BEAT STEP SEQUENCER</h2>
+            
+            <div class="sequencer-controls">
+              <button id="seq-play-btn" class="action-btn play" title="Play">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <button id="seq-stop-btn" class="action-btn stop" title="Stop" disabled>
+                <i class="fa-solid fa-stop"></i>
+              </button>
+              <button id="seq-clear-btn" class="action-btn clear" title="Clear Grid">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+              
+              <div class="bpm-control">
+                <div class="bpm-label-val">
+                  <span class="bpm-label">BPM</span>
+                  <span id="bpm-val">120</span>
+                </div>
+                <input type="range" id="bpm-slider" min="60" max="200" step="1" value="120">
+              </div>
+            </div>
+          </div>
+
+          <!-- Sequencer Grid -->
+          <div class="sequencer-grid-container">
+            <!-- Headers for beats -->
+            <div class="grid-beat-indicators">
+              <div class="row-label-placeholder"></div>
+              <div class="beat-ticks">
+                <span class="tick active-beat">1</span><span>2</span><span>3</span><span>4</span>
+                <span class="tick active-beat">5</span><span>6</span><span>7</span><span>8</span>
+                <span class="tick active-beat">9</span><span>10</span><span>11</span><span>12</span>
+                <span class="tick active-beat">13</span><span>14</span><span>15</span><span>16</span>
+              </div>
+            </div>
+
+            <!-- Kick Row -->
+            <div class="sequencer-row" id="row-kick">
+              <div class="row-label">
+                <span class="inst-icon"><i class="fa-solid fa-circle-dot"></i></span>
+                <span class="inst-name">KICK</span>
+              </div>
+              <div class="steps-container" data-instrument="kick">
+                <!-- 16 steps injected dynamically -->
+              </div>
+            </div>
+
+            <!-- Snare Row -->
+            <div class="sequencer-row" id="row-snare">
+              <div class="row-label">
+                <span class="inst-icon"><i class="fa-solid fa-drum"></i></span>
+                <span class="inst-name">SNARE</span>
+              </div>
+              <div class="steps-container" data-instrument="snare">
+                <!-- 16 steps injected dynamically -->
+              </div>
+            </div>
+
+            <!-- Hi-Hat Row -->
+            <div class="sequencer-row" id="row-hihat">
+              <div class="row-label">
+                <span class="inst-icon"><i class="fa-solid fa-circle-notch"></i></span>
+                <span class="inst-name">HI-HAT</span>
+              </div>
+              <div class="steps-container" data-instrument="hihat">
+                <!-- 16 steps injected dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Synthesizer Keyboard -->
+      <section class="glass-card keyboard-card">
+        <div class="keyboard-header">
+          <div class="kb-title">
+            <i class="fa-solid fa-keyboard"></i>
+            <span>POLYPHONIC SYNTH KEYBOARD</span>
+          </div>
+          <div class="kb-hint">
+            <span>Play notes using your mouse/touch or physical computer keyboard (A to ;)</span>
+          </div>
+        </div>
+        
+        <div class="piano-keyboard-container">
+          <div class="piano-keyboard" id="piano-keys">
+            <!-- White and Black keys arranged correctly -->
+            <!-- C4 (White) -->
+            <div class="piano-key white-key" data-note="C4" data-freq="261.63" data-kbd="a">
+              <span class="key-lbl">C4</span>
+              <span class="kbd-hint">A</span>
+            </div>
+            
+            <!-- C#4 (Black) -->
+            <div class="piano-key black-key" data-note="C#4" data-freq="277.18" data-kbd="w">
+              <span class="key-lbl">C#4</span>
+              <span class="kbd-hint">W</span>
+            </div>
+            
+            <!-- D4 (White) -->
+            <div class="piano-key white-key" data-note="D4" data-freq="293.66" data-kbd="s">
+              <span class="key-lbl">D4</span>
+              <span class="kbd-hint">S</span>
+            </div>
+            
+            <!-- D#4 (Black) -->
+            <div class="piano-key black-key" data-note="D#4" data-freq="311.13" data-kbd="e">
+              <span class="key-lbl">D#4</span>
+              <span class="kbd-hint">E</span>
+            </div>
+            
+            <!-- E4 (White) -->
+            <div class="piano-key white-key" data-note="E4" data-freq="329.63" data-kbd="d">
+              <span class="key-lbl">E4</span>
+              <span class="kbd-hint">D</span>
+            </div>
+            
+            <!-- F4 (White) -->
+            <div class="piano-key white-key" data-note="F4" data-freq="349.23" data-kbd="f">
+              <span class="key-lbl">F4</span>
+              <span class="kbd-hint">F</span>
+            </div>
+            
+            <!-- F#4 (Black) -->
+            <div class="piano-key black-key" data-note="F#4" data-freq="369.99" data-kbd="t">
+              <span class="key-lbl">F#4</span>
+              <span class="kbd-hint">T</span>
+            </div>
+            
+            <!-- G4 (White) -->
+            <div class="piano-key white-key" data-note="G4" data-freq="392.00" data-kbd="g">
+              <span class="key-lbl">G4</span>
+              <span class="kbd-hint">G</span>
+            </div>
+            
+            <!-- G#4 (Black) -->
+            <div class="piano-key black-key" data-note="G#4" data-freq="415.30" data-kbd="y">
+              <span class="key-lbl">G#4</span>
+              <span class="kbd-hint">Y</span>
+            </div>
+            
+            <!-- A4 (White) -->
+            <div class="piano-key white-key" data-note="A4" data-freq="440.00" data-kbd="h">
+              <span class="key-lbl">A4</span>
+              <span class="kbd-hint">H</span>
+            </div>
+            
+            <!-- A#4 (Black) -->
+            <div class="piano-key black-key" data-note="A#4" data-freq="466.16" data-kbd="u">
+              <span class="key-lbl">A#4</span>
+              <span class="kbd-hint">U</span>
+            </div>
+            
+            <!-- B4 (White) -->
+            <div class="piano-key white-key" data-note="B4" data-freq="493.88" data-kbd="j">
+              <span class="key-lbl">B4</span>
+              <span class="kbd-hint">J</span>
+            </div>
+            
+            <!-- C5 (White) -->
+            <div class="piano-key white-key" data-note="C5" data-freq="523.25" data-kbd="k">
+              <span class="key-lbl">C5</span>
+              <span class="kbd-hint">K</span>
+            </div>
+            
+            <!-- C#5 (Black) -->
+            <div class="piano-key black-key" data-note="C#5" data-freq="554.37" data-kbd="o">
+              <span class="key-lbl">C#5</span>
+              <span class="kbd-hint">O</span>
+            </div>
+            
+            <!-- D5 (White) -->
+            <div class="piano-key white-key" data-note="D5" data-freq="587.33" data-kbd="l">
+              <span class="key-lbl">D5</span>
+              <span class="kbd-hint">L</span>
+            </div>
+            
+            <!-- D#5 (Black) -->
+            <div class="piano-key black-key" data-note="D#5" data-freq="622.25" data-kbd="p">
+              <span class="key-lbl">D#5</span>
+              <span class="kbd-hint">P</span>
+            </div>
+            
+            <!-- E5 (White) -->
+            <div class="piano-key white-key" data-note="E5" data-freq="659.25" data-kbd=";">
+              <span class="key-lbl">E5</span>
+              <span class="kbd-hint">;</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Built with <i class="fa-solid fa-heart animate-pulse"></i> for the modern web &bull; Offline Ready</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
